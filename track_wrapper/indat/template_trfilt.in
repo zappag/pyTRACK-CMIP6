@@ -1,28 +1,26 @@
-indat/gridT42.utf
+indat/gridT63.dat
 n
 0
-2
-0.001
+0
+y
 n
 y
 g
 n
 1
-129
+193
 1
-64
+96
 y
 1
 y
 y
-tr_trs
+tr_trs  // /home/zappa/ESACCI/tr_test
 s
 1           # minimum lifetime in time steps
 100000      # maximum lifetime in time steps
-y           # filter by distance
-10.0        # minimum travel distance in degrees
-s           # type of distance, 's' from start to end, 't' cumulative distance
-y           # filter by strength
+filt_dist   # filter by distance (n; y, distance (deg), s(from start) o t(cumulative)
+y           # filter by strength (n; y, 0(intensity) o 1(tendency) o 2(growth))
 0           # use tendency or growth as intensity, '0' is actual intensity
 1           # sampling rate
 2           # type of intensity filtering, '2' is maximum filtering

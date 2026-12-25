@@ -14,7 +14,8 @@ cdo = Cdo()
 __all__ = ['cmip6_indat', 'regrid_cmip6', 'setup_files', 'calc_vorticity',
            'track_mslp', 'track_uv_vor850', 'setup_tr2nc',
            'tr2nc_mslp', 'tr2nc_vor','stats','steps_to_dates',
-           'add_mean_field', 'subsample_timesteps', 'radial_maps','radial_maps_2']
+           'add_mean_field', 'subsample_timesteps', 'radial_maps','radial_maps_2',
+           'filt_trtrs']
 
 class cmip6_indat(object):
     """Class to obtain basic information about the CMIP6 input data."""
@@ -1769,3 +1770,52 @@ def radial_maps_2(expm_dir,track_file,file_nc,namefield,sy=None,ly=None,intensit
         # remove all files in rev_avg_list (except the merged one)
         for file in reg_avg_list:
             os.system(f"rm {file}")
+
+
+def filt_trtrs(track_file, nsteps=8, intensity=0, ff_trs_out=None):
+    # track_file: full path to track file to be used (expects tr_trs_*)
+    # nsteps: minimum lifetime in track file (default 8, equal to 2 days for 6-hourly data)
+    # ff_trs_out: output track file name (default ff2d)
+
+    cwd = os.getcwd()
+
+    # set ff_trs_out
+    if ff_trs_out is None:
+        if nsteps > 0:
+            ff_trs_out=f"ff{int(nsteps/4)}d"
+        if intensity>0:
+            ff_trs_out=f"{ff_trs_out}{intensity}i"
+
+    # directory with track file
+    track_dir = os.path.dirname(track_file)
+    track_name= os.path.basename(track_file)
+    ff_trs_in=track_name.split('_',1)[0]
+    track_name_out=track_name.replace(f"{ff_trs_in}_trs",f"{ff_trs_out}_trs")
+
+    # move to track-master
+    os.chdir(str(Path.home()) + "/track-master")
+
+    # prepare input file
+    inputfile_template=f"{Path.home()}/pyTRACK-CMIP6/track_wrapper/indat/template_trfilt_lifetime-intensity.in"
+    ext=str(random.randint(0, 100000))
+    line1 = (
+        f"sed -e 's:nsteps:{nsteps}:' "
+        f"-e 's:tr_trs:{track_file}:' "
+        f"-e 's:intensity:{intensity}:' "
+        f"{inputfile_template} > indat/trfilt_lifetime-intensity_{ext}.in"
+    )
+
+    line2=f"bin/track.linux -f {ext} < indat/trfilt_lifetime-intensity_{ext}.in"
+
+    # run adapt input file
+    os.system(line1)
+    os.system(line2)
+
+    # move output file
+    os.system(f"mv outdat/ff_trs.{ext} {track_dir}/{track_name_out}")
+
+    # cleanup
+    os.system(f"rm outdat/initial.{ext}")
+    os.system(f"rm outdat/ff_trs.{ext}.nc")
+    return
+    
