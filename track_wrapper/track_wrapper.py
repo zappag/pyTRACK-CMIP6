@@ -9,6 +9,9 @@ import random
 import xarray as xr
 import numpy as np
 
+# root of the pyTRACK installation (the directory containing track_wrapper/)
+PYTRACK_DIR = Path(__file__).resolve().parent.parent
+
 cdo = Cdo()
 
 __all__ = ['cmip6_indat', 'regrid_cmip6', 'setup_files', 'calc_vorticity',
@@ -1153,9 +1156,9 @@ def stats(dirname,tracksname,statstype="std",sy=None,ly=None,ext=None):
 
     # set stat file type depending on options (test)
     if statstype == "std":
-        stat_file=f"{Path.home()}/pyTRACK-CMIP6/track_wrapper/indat/STATS_standard_template.in"
+        stat_file=f"{PYTRACK_DIR}/track_wrapper/indat/STATS_standard_template.in"
     elif statstype[0:3] == "add":
-        stat_file=f"{Path.home()}/pyTRACK-CMIP6/track_wrapper/indat/STATS_addfld_template.in"
+        stat_file=f"{PYTRACK_DIR}/track_wrapper/indat/STATS_addfld_template.in"
         fldnum=statstype[3]
     stat_file_name=os.path.basename(stat_file)
 
@@ -1222,7 +1225,7 @@ def stats(dirname,tracksname,statstype="std",sy=None,ly=None,ext=None):
 
     
     # copy gridT63 file
-    os.system(f"cp {Path.home()}/pyTRACK-CMIP6/track_wrapper/indat/gridT63.dat {indat}")
+    os.system(f"cp {PYTRACK_DIR}/track_wrapper/indat/gridT63.dat {indat}")
 
     # # update all_pr_in
     # allpr_out=stats+"all_pr_in"
@@ -1325,10 +1328,10 @@ def add_mean_field(infile, trackfile, radius, fieldname, scaling=1,hourshift=0, 
 
     # setup input file
     if operation=="mean":
-        inputfile_template=f"{Path.home()}/pyTRACK-CMIP6/track_wrapper/indat/template_addmean.in"
+        inputfile_template=f"{PYTRACK_DIR}/track_wrapper/indat/template_addmean.in"
         interpolation="nearest" # not used, helps with code efficiency
     elif operation=="min" or operation=="max":
-        inputfile_template=f"{Path.home()}/pyTRACK-CMIP6/track_wrapper/indat/template_addminmax.in"
+        inputfile_template=f"{PYTRACK_DIR}/track_wrapper/indat/template_addminmax.in"
 
     # check if trackfile already has added fields
 
@@ -1464,7 +1467,7 @@ def subsample_timesteps(track_file, step, offset=0):
     os.chdir(str(Path.home()) + "/track-master")
 
     # prepare input file
-    inputfile_template=f"{Path.home()}/pyTRACK-CMIP6/track_wrapper/indat/template_subsample_tsteps.in"
+    inputfile_template=f"{PYTRACK_DIR}/track_wrapper/indat/template_subsample_tsteps.in"
     ext=str(random.randint(0, 100000))
     line1 = (
         f"sed -e 's:step:{step}:' "
@@ -1516,7 +1519,7 @@ def radial_maps(expm_dir,track_file,file_nc,namefield,sy=None,ly=None,intensity=
     elif rotate==1:
         sed_rotate=" -e 's:rotate:y 0 3:' "
 
-    inputfile_template=f"{Path.home()}/pyTRACK-CMIP6/track_wrapper/indat/template_radial_map.in"
+    inputfile_template=f"{PYTRACK_DIR}/track_wrapper/indat/template_radial_map.in"
     line1 = (
         f"sed -e 's:NXP:{nxp}:' "
         f"-e 's:NY:{ny}:' "
@@ -1541,7 +1544,7 @@ def radial_maps(expm_dir,track_file,file_nc,namefield,sy=None,ly=None,intensity=
 
     # prepare input file for tcident
     reg_file=f"{Path.home()}/track-master/outdat/ff_trs.{ext}_addfld_reg"
-    tcident_template=f"{Path.home()}/pyTRACK-CMIP6/track_wrapper/indat/template_tcident_radialmaps.in"
+    tcident_template=f"{PYTRACK_DIR}/track_wrapper/indat/template_tcident_radialmaps.in"
     track_file_reg=f"{Path.home()}/track-master/outdat/ff_trs.{ext}"
     line2= (
         f"-e 's:ff_trs.reg:{reg_file}:' "
@@ -1604,8 +1607,8 @@ def radial_maps_2(expm_dir,track_file,file_nc,namefield,sy=None,ly=None,intensit
         extout=ext
 
     # input template
-    inputfile_template=f"{Path.home()}/pyTRACK-CMIP6/track_wrapper/indat/template_radial_map.in"
-    tcident_template=f"{Path.home()}/pyTRACK-CMIP6/track_wrapper/indat/template_tcident_radialmaps.in"
+    inputfile_template=f"{PYTRACK_DIR}/track_wrapper/indat/template_radial_map.in"
+    tcident_template=f"{PYTRACK_DIR}/track_wrapper/indat/template_tcident_radialmaps.in"
 
     # loop over years to produce reg files
     reg_avg_list=[]
@@ -1796,7 +1799,7 @@ def filt_trtrs(track_file, nsteps=8, intensity=0, ff_trs_out=None):
     os.chdir(str(Path.home()) + "/track-master")
 
     # prepare input file
-    inputfile_template=f"{Path.home()}/pyTRACK-CMIP6/track_wrapper/indat/template_trfilt_lifetime-intensity.in"
+    inputfile_template=f"{PYTRACK_DIR}/track_wrapper/indat/template_trfilt_lifetime-intensity.in"
     ext=str(random.randint(0, 100000))
     line1 = (
         f"sed -e 's:nsteps:{nsteps}:' "
